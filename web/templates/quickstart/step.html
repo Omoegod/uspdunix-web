@@ -44,121 +44,121 @@
 
     {{if eq .Step 1}}
     <h2>Device &amp; hardware</h2>
-    <p>Serial: {{.DeviceSerial}}</p>
-    <p>Version: {{.SoftwareVer}}</p>
-    <p>Profiles: {{.UserCount}}</p>
-    <p>Serial ports (HW env): {{range .SerialPorts}}{{.}} {{end}}</p>
-    <p><a href="/expert/system">System</a> | <a href="/expert/users">Users</a> | <a href="/expert/hardware">Hardware</a></p>
+    <p>Заводской номер: {{.DeviceSerial}}</p>
+    <p>Версия: {{.SoftwareVer}}</p>
+    <p>Профили: {{.UserCount}}</p>
+    <p>Последовательные порты (HW env): {{range .SerialPorts}}{{.}} {{end}}</p>
+    <p><a href="/expert/system">Система</a> | <a href="/expert/users">Пользователи</a> | <a href="/expert/hardware">Hardware</a></p>
     {{end}}
 
     {{if eq .Step 4}}
-    <h2>Endpoints</h2>
-    <p>Configured: {{.EndpointCount}}</p>
+    <h2>Конечные точки</h2>
+    <p>Конфигурировано: {{.EndpointCount}}</p>
     <ul>
       {{range .Endpoints}}
       <li>#{{.Index}} — {{if .Label}}{{.Label}}{{else}}{{.TypeName}}{{end}}</li>
       {{end}}
     </ul>
     <form method="post">
-      <label>Type</label>
+      <label>Тип</label>
       <select name="ep_type">
         <option value="1">GSS</option>
         <option value="2">MBus</option>
         <option value="3">DLMS</option>
       </select>
-      <label>Factory serial (optional)</label><input name="label" placeholder="00000007" />
-      <button type="submit">Add endpoint</button>
+      <label>Заводской номер (опционально)</label><input name="label" placeholder="00000007" />
+      <button type="submit">Добавить конечную точку</button>
     </form>
-    <p><a href="/expert/endpoints">Open Endpoints panel</a></p>
-    <h2>Endpoint groups</h2>
-    <p>Groups: {{.EpGroupCount}}</p>
+    <p><a href="/expert/endpoints">Открыть панель конечных точек</a></p>
+    <h2>Группы конечных точек</h2>
+    <p>Группы: {{.EpGroupCount}}</p>
     <ul>
       {{range .EpGroups}}
-      <li>Group #{{.Index}} — {{.Count}} member(s)</li>
+      <li>Группа #{{.Index}} — {{.Count}} узел(ов)</li>
       {{end}}
     </ul>
     <form method="post">
       <input type="hidden" name="action" value="add_group" />
-      <button type="submit">Create empty group</button>
+      <button type="submit">Создать пустую группу</button>
     </form>
     {{if gt .EpGroupCount 0}}
     <form method="post">
       <input type="hidden" name="action" value="attach_ep" />
-      <label>Group</label>
+      <label>Группа</label>
       <select name="group_idx">
         {{range .EpGroups}}
         <option value="{{.Index}}">#{{.Index}}</option>
         {{end}}
       </select>
-      <label>Endpoint</label>
+      <label>Конечная точка</label>
       <select name="endpoint_idx">
         {{range .Endpoints}}
         <option value="{{.Index}}">#{{.Index}} {{.TypeName}}</option>
         {{end}}
       </select>
-      <button type="submit">Attach endpoint to group</button>
+      <button type="submit">Прикрепить конечную точку к группе</button>
     </form>
     {{end}}
-    <p><a href="/expert/endpoints">Open Endpoints &amp; Groups panel</a></p>
+    <p><a href="/expert/endpoints">Открыть панель конечных точек и групп</a></p>
     {{end}}
 
     {{if eq .Step 5}}
-    <h2>Runtime modules</h2>
+    <h2>Runtime модули</h2>
     <ul>
-      <li>Protocol converters: {{.ProtConvCount}}</li>
+      <li>Преобразователи протоколов: {{.ProtConvCount}}</li>
       <li>УСПД в протоколе GSS: {{.GssEpCount}}</li>
-      <li>GSS EP Reader: {{.GssReaderCount}}</li>
+      <li>Читатель конечных точек GSS: {{.GssReaderCount}}</li>
       <li>УСПД в протоколе ССДУ-02: {{.Ssdu02Count}}</li>
       <li>УСПД в протоколе ССДУ-03: {{.Ssdu03Count}}</li>
     </ul>
     <form method="post">
       <label>Template</label>
       <select name="module">
-        <option value="converter">Protocol Converter</option>
+        <option value="converter">Преобразователь протоколов</option>
         <option value="gss_ep">УСПД в протоколе GSS</option>
-        <option value="gss_reader">GSS EP Reader</option>
+        <option value="gss_reader">Читатель конечных точек GSS</option>
         <option value="ssdu02" selected>УСПД в протоколе ССДУ-02</option>
         <option value="ssdu03">УСПД в протоколе ССДУ-03</option>
       </select>
-      <button type="submit">Add module with defaults</button>
+      <button type="submit">Добавить модуль с значениями по-умолчанию</button>
     </form>
     <p>
-      <a href="/expert/modules">Open Modules panel</a>
+      <a href="/expert/modules">Открыть панель модулей</a>
     </p>
-    <h3>Advanced (optional)</h3>
+    <h3>Расширенные (необязательно)</h3>
     <ul>
       <li>RMXX: {{.RmXXCount}}</li>
-      <li>DLMS profiles: {{.DlmsProfCount}}</li>
+      <li>Профили DLMS: {{.DlmsProfCount}}</li>
       <li>MBus→Modbus: {{.MBusModCount}}</li>
       <li>BeCloud: {{.BeCloudCount}}</li>
     </ul>
     {{end}}
 
     {{if eq .Step 3}}
-    <h2>Time</h2>
-    <p>Current: {{.CurrentTime}}</p>
-    <p>Sync ready: {{.TimeSyncReady}}</p>
+    <h2>Время</h2>
+    <p>Текущее время: {{.CurrentTime}}</p>
+    <p>Синхронизация готова: {{.TimeSyncReady}}</p>
     <form method="post">
-      <label>DateTime</label>
+      <label>Дата и время</label>
       <input name="datetime" type="datetime-local" />
-      <button type="submit">Set time</button>
+      <button type="submit">Установить время</button>
     </form>
     {{end}}
 
     {{if eq .Step 7}}
-    <h2>Apply</h2>
-    <p>Modules running: {{.ModulesRunning}}</p>
+    <h2>Применить</h2>
+    <p>Запущенные модули: {{.ModulesRunning}}</p>
     <form method="post">
       <input type="hidden" name="action" value="save" />
-      <button type="submit">Save configuration</button>
+      <button type="submit">Сохранить конфигурацию</button>
     </form>
     <form method="post" style="display:inline;">
       <input type="hidden" name="action" value="start" />
-      <button type="submit">Start modules</button>
+      <button type="submit">Запустить модули</button>
     </form>
     <form method="post" style="display:inline;">
       <input type="hidden" name="action" value="stop" />
-      <button type="submit">Stop modules</button>
+      <button type="submit">Остановить модули</button>
     </form>
     {{end}}
   </div>

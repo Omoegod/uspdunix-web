@@ -6,9 +6,9 @@
 [![Platform](https://img.shields.io/badge/platform-linux%20armv7-blue?style=flat-square)](https://github.com/Omoegod/uspdunix-web)
 [![Go](https://img.shields.io/badge/go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev)
 
-Публичный репозиторий с готовыми сборками **uspd-web** — веб-интерфейса для настройки УСПД и RouterRF.
+Публичный репозиторий с готовыми сборками **uspd-web** — веб-интерфейса для настройки УСПД и RouterRF (режим Expert, QuickStart, конфигурация RF).
 
-Исходный код распространяется отдельно. Здесь публикуются только собранные артефакты при выпуске новой версии (git-тег `v*`).
+Исходный код — в приватном репозитории разработчика. Здесь публикуются только **собранные артефакты** при выпуске новой версии (git-тег `vX.Y.Z`).
 
 ---
 
@@ -16,86 +16,94 @@
 
 | Артефакт | Описание |
 |----------|----------|
-| `uspd-web` | Исполняемый файл для Linux ARMv7 |
-| `web/` | Статические файлы и HTML-шаблоны интерфейса |
-| **Releases** | Архив `uspd-web-X.Y.Z.tar.gz` (бинарник + `web/`) |
+| `uspd-web` | Исполняемый файл для Linux ARMv7 (`onDevice=true`) |
+| `web/` | Статика и HTML-шаблоны |
+| `uspd-web-update.sh` | Скрипт ручной установки из локального `.tar.gz` |
+| **Releases** | Архив `uspd-web-X.Y.Z.tar.gz` (бинарник + `web/` + скрипт) |
+
+Версия встроена в бинарник при сборке (из git-тега). В интерфейсе: **Expert → Обновление** (`/expert/update`).
 
 ---
 
 ## Требования
 
-- Linux **ARMv7** (32-bit)
-- Бинарник и папка `web/` должны лежать **в одной директории**
+- Linux **ARMv7** (32-bit), Debian/Ubuntu на Orange Pi и аналогах
+- Бинарник и каталог `web/` в **одной директории** (по умолчанию `/opt/uspd-web`)
+- Доступ к УСПД и RouterRF по `127.0.0.1` (сборка для работы **на самом устройстве**)
+- Для обновления через веб: исходящий HTTPS к `github.com` (скачивание через Go, **curl/wget на УСПД не нужны**)
 
 ---
 
-## Быстрый старт
+## Первая установка
 
-### 1. Скачать релиз
+### Вариант A — с компьютера (scp)
+
+На Mac/PC скачайте архив из [Releases](https://github.com/Omoegod/uspdunix-web/releases):
 
 ```bash
-VERSION=1.0.0
-wget https://github.com/Omoegod/uspdunix-web/releases/download/v${VERSION}/uspd-web-${VERSION}.tar.gz
+VERSION=1.0.87
+curl -L -o uspd-web-${VERSION}.tar.gz \
+  "https://github.com/Omoegod/uspdunix-web/releases/download/v${VERSION}/uspd-web-${VERSION}.tar.gz"
+
+scp uspd-web-${VERSION}.tar.gz orangepi@<IP-УСПД>:/home/orangepi/
 ```
 
-### 2. Установить
+На УСПД:
 
 ```bash
 mkdir -p /opt/uspd-web
-tar -xzf uspd-web-${VERSION}.tar.gz -C /opt/uspd-web
+tar -xzf /home/orangepi/uspd-web-${VERSION}.tar.gz -C /opt/uspd-web
+chmod +x /opt/uspd-web/uspd-web
 cd /opt/uspd-web
-chmod +x uspd-web
+nohup ./uspd-web >> ./uspd.log 2>&1 &
 ```
 
-### 3. Запустить
+### Вариант B — скрипт установки
+
+Если архив уже на устройстве:
 
 ```bash
-./uspd-web
+chmod +x uspd-web-update.sh
+./uspd-web-update.sh /opt/uspd-web /home/orangepi/uspd-web-1.0.87.tar.gz
 ```
 
-Веб-интерфейс будет доступен по адресу:
+### Вариант C — клонирование репозитория
+
+```bash
+git clone https://github.com/Omoegod/uspdunix-web.git /opt/uspd-web
+cd /opt/uspd-web
+chmod +x uspd-web uspd-web-update.sh
+nohup ./uspd-web >> ./uspd.log 2>&1 &
+```
+
+---
+
+## Запуск
+
+Веб-интерфейс:
 
 ```
 http://<IP-устройства>:8080
 ```
 
-Сборка настроена для работы **на самом УСПД** — подключение к конфигуратору и RouterRF через `127.0.0.1`.
+Логин по умолчанию: `admin` / `gran-system-s` (см. переменные окружения).
 
----
-
-## Установка из репозитория
+### Запуск без systemd (типично для УСПД)
 
 ```bash
-git clone https://github.com/Omoegod/uspdunix-web.git /opt/uspd-web
 cd /opt/uspd-web
-chmod +x uspd-web
-./uspd-web
+nohup ./uspd-web >> ./uspd.log 2>&1 &
 ```
 
----
-
-## Переменные окружения
-
-| Переменная | По умолчанию | Описание |
-|------------|--------------|----------|
-| `USPD_WEB_ADDR` | `:8080` | Адрес и порт веб-сервера |
-| `USPD_DEVICE_ADDR` | `127.0.0.1:50005` | Адрес УСПД (протокол конфигуратора) |
-| `USPD_RF_HOST` | `127.0.0.1` | Хост RouterRF |
-| `USPD_RF_PORT` | `10001` | Порт RouterRF |
-| `USPD_WEB_USER` | `admin` | Логин веб-интерфейса |
-| `USPD_WEB_PASSWORD` | — | Пароль веб-интерфейса |
-
-Пример запуска на порту 80:
+Остановка:
 
 ```bash
-USPD_WEB_ADDR=:80 ./uspd-web
+pkill -x uspd-web
 ```
 
----
+### Запуск через systemd (опционально)
 
-## Автозапуск (systemd)
-
-Создайте файл `/etc/systemd/system/uspd-web.service`:
+Если нужен автозапуск через systemd, создайте `/etc/systemd/system/uspd-web.service`:
 
 ```ini
 [Unit]
@@ -108,53 +116,130 @@ WorkingDirectory=/opt/uspd-web
 ExecStart=/opt/uspd-web/uspd-web
 Restart=on-failure
 RestartSec=5
+Environment=USPD_SUDO_PASSWORD=your_sudo_password
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-Активация:
-
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable uspd-web
-sudo systemctl start uspd-web
-sudo systemctl status uspd-web
+sudo systemctl enable --now uspd-web
+```
+
+При наличии unit обновление перезапускает сервис через `systemctl restart`.
+
+---
+
+## Обновление через веб (рекомендуется)
+
+1. Войти в Expert.
+2. Открыть **Обновление** в боковом меню.
+3. **Проверить** — сравнение текущей версии с последним релизом на GitHub.
+4. **Установить обновление** — приложение:
+   - скачивает `uspd-web-X.Y.Z.tar.gz` в домашний каталог пользователя (`~/`);
+   - распаковывает файлы в каталог установки;
+   - перезапускает процесс (`systemctl` или `nohup`).
+
+Соединение может прерваться на 10–30 секунд — это нормально.
+
+**Лог установки:** `~/uspd-web-update.log` (например `/home/orangepi/uspd-web-update.log`).
+
+**Лог приложения:** `/opt/uspd-web/uspd.log`.
+
+---
+
+## Ручное обновление
+
+Скачайте новый архив (с Mac через scp или из Releases) и выполните:
+
+```bash
+./uspd-web-update.sh /opt/uspd-web /home/orangepi/uspd-web-1.0.88.tar.gz
+```
+
+Скрипт:
+
+1. распаковывает архив в каталог установки;
+2. пробует `systemctl restart uspd-web`;
+3. если unit не настроен — останавливает старый процесс и запускает `./uspd-web` через `nohup`.
+
+Пароль sudo (только если каталог установки недоступен на запись):
+
+```bash
+export USPD_SUDO_PASSWORD='your_password'
+./uspd-web-update.sh /opt/uspd-web /home/orangepi/uspd-web-1.0.88.tar.gz
 ```
 
 ---
 
-## Обновление
+## Переменные окружения
+
+| Переменная | По умолчанию (onDevice) | Описание |
+|------------|-------------------------|----------|
+| `USPD_WEB_ADDR` | `:8080` | Адрес и порт веб-сервера |
+| `USPD_DEVICE_ADDR` | `127.0.0.1:50005` | Адрес конфигуратора УСПД |
+| `USPD_RF_HOST` | `127.0.0.1` | Хост RouterRF |
+| `USPD_RF_PORT` | `10001` | Порт RouterRF |
+| `USPD_WEB_USER` | `admin` | Логин веб-интерфейса |
+| `USPD_WEB_PASSWORD` | `gran-system-s` | Пароль веб-интерфейса |
+| `USPD_DEVICE_USER` | `admin` | Логин к УСПД (фоновые запросы) |
+| `USPD_DEVICE_PASSWORD` | `admin` | Пароль к УСПД |
+| `USPD_RELEASE_REPO` | `Omoegod/uspdunix-web` | GitHub-репозиторий релизов |
+| `USPD_WEB_INSTALL_PATH` | `/opt/uspd-web` | Каталог установки |
+| `USPD_WEB_BINARY` | `uspd-web` | Имя бинарника |
+| `USPD_WEB_SERVICE` | `uspd-web` | Имя systemd unit |
+| `USPD_SUDO_PASSWORD` | — | Пароль sudo для установки в `/opt` и systemctl |
+| `USPD_WEB_VERSION` | — | Переопределение версии (обычно не нужно) |
+
+Пример:
 
 ```bash
-cd /opt/uspd-web
-sudo systemctl stop uspd-web
-
-VERSION=1.1.0
-wget -O /home/orangepi/uspd-web.tar.gz \
-  https://github.com/Omoegod/uspdunix-web/releases/download/v${VERSION}/uspd-web-${VERSION}.tar.gz
-
-tar -xzf /home/orangepi/uspd-web.tar.gz -C /opt/uspd-web
-sudo systemctl start uspd-web
+USPD_WEB_ADDR=:80 USPD_WEB_PASSWORD='secret' nohup ./uspd-web >> ./uspd.log 2>&1 &
 ```
+
+---
+
+## Версии релизов
+
+Формат тега: **`vX.Y.Z`** (например `v1.0.87`, `v1.0.88`).
+
+- `v1.0.8` и `v1.0.88` — разные версии (сравнение по числам).
+- Версия задаётся **git-тегом** при сборке, не вручную в конфиге.
+
+Актуальные релизы: [**Releases**](https://github.com/Omoegod/uspdunix-web/releases).
 
 ---
 
 ## Структура архива
 
 ```
-uspd-web-1.0.0.tar.gz
-├── uspd-web          # бинарник
+uspd-web-1.0.87.tar.gz
+├── uspd-web              # бинарник (linux/armv7)
+├── uspd-web-update.sh    # скрипт установки
 └── web/
-    ├── static/       # CSS, JavaScript
-    └── templates/    # HTML-шаблоны
+    ├── static/           # CSS, JavaScript
+    └── templates/        # HTML-шаблоны
 ```
 
 ---
 
-## Версии
+## Диагностика
 
-Актуальные релизы — в разделе [**Releases**](https://github.com/Omoegod/uspdunix-web/releases).
+| Симптом | Что проверить |
+|---------|----------------|
+| В вебе версия `dev` | Бинарник собран без тега; установите релиз из GitHub |
+| Обновление скачалось, версия не изменилась | `cat ~/uspd-web-update.log`; перезапустите: `pkill -x uspd-web && cd /opt/uspd-web && nohup ./uspd-web >> ./uspd.log 2>&1 &` |
+| `ERROR: tarball not found` | Архив удалён; скачайте снова или положите в `~/` |
+| `systemctl ... not available, using nohup` | Нормально без systemd; смотрите `uspd.log` |
+| `Killed` при установке | Нехватка RAM; проверьте `free -m`, посторонние процессы |
+
+Проверка процесса:
+
+```bash
+ps aux | grep '[u]spd-web'
+tail -20 /opt/uspd-web/uspd.log
+cat ~/uspd-web-update.log
+```
 
 ---
 

@@ -117,7 +117,7 @@
 
     {{if eq .ModuleKind "rmxx"}}
     <table>
-      <tr><th>#</th><th>Serial</th><th>COM1</th><th></th></tr>
+      <tr><th>#</th><th>Заводской номер</th><th>COM1</th><th></th></tr>
       {{range $i, $m := .RmXXList}}
       <tr>
         <td>{{$i}}</td><td>{{$m.SerialNumber}}</td><td>{{$m.LocalServerInCOM1}}</td>
@@ -129,7 +129,7 @@
     {{end}}
     {{if eq .ModuleKind "mbus-modbus"}}
     <table>
-      <tr><th>#</th><th>Input</th><th>Serial</th><th>EP group</th><th></th></tr>
+      <tr><th>#</th><th>Входной сервер</th><th>Заводской номер</th><th>Группа конечных точек</th><th></th></tr>
       {{range $i, $m := .MBusModbusList}}
       <tr>
         <td>{{$i}}</td><td>{{$m.LocalServerInput}}</td><td>{{$m.SerialNum}}</td><td>{{$m.EpGroupIdx}}</td>
@@ -141,24 +141,24 @@
     {{end}}
     {{if eq .ModuleKind "dlms-profiles"}}
     <table>
-      <tr><th>#</th><th>Name</th><th>Compatible</th><th></th></tr>
+      <tr><th>#</th><th>Название</th><th>Совместимость</th><th></th></tr>
       {{range $i, $m := .DlmsProfiles}}
       <tr>
         <td>{{$i}}</td><td>{{$m.ProfileName}}</td><td>{{$m.EpCompatible}}</td>
         <td><a href="/expert/modules/dlms-profiles/detail?idx={{$i}}">Edit</a>
-        <form method="post" style="display:inline;"><input type="hidden" name="action" value="delete" /><input type="hidden" name="idx" value="{{$i}}" /><button type="submit">Delete</button></form></td>
+        <form method="post" style="display:inline;"><input type="hidden" name="action" value="delete" /><input type="hidden" name="idx" value="{{$i}}" /><button type="submit">Удалить</button></form></td>
       </tr>
       {{end}}
     </table>
     {{end}}
     {{if eq .ModuleKind "becloud"}}
     <table>
-      <tr><th>#</th><th>User</th><th>Enabled</th><th></th></tr>
+      <tr><th>#</th><th>Пользователь</th><th>Включен</th><th></th></tr>
       {{range $i, $m := .BeCloudList}}
       <tr>
         <td>{{$i}}</td><td>{{$m.UserName}}</td><td>{{$m.Enable}}</td>
         <td><a href="/expert/modules/becloud/detail?idx={{$i}}">Edit</a>
-        <form method="post" style="display:inline;"><input type="hidden" name="action" value="delete" /><input type="hidden" name="idx" value="{{$i}}" /><button type="submit">Delete</button></form></td>
+        <form method="post" style="display:inline;"><input type="hidden" name="action" value="delete" /><input type="hidden" name="idx" value="{{$i}}" /><button type="submit">Удалить</button></form></td>
       </tr>
       {{end}}
     </table>
@@ -166,7 +166,7 @@
 
     <form method="post">
       <input type="hidden" name="action" value="add" />
-      <button type="submit">Add module (COM_ADD_MOD)</button>
+      <button type="submit">Добавить модуль</button>
     </form>
 </div>
 

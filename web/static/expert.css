@@ -598,8 +598,8 @@ pre {
 }
 
 .rf-nodes-layout .rf-nodes-side {
-  flex: 0 0 220px;
-  width: 220px;
+  flex: 0 0 240px;
+  width: 240px;
 }
 
 @media (max-width: 720px) {
@@ -696,6 +696,40 @@ pre {
   font-size: 12px;
   white-space: normal;
   line-height: 1.3;
+}
+
+.rf-nodes-add {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rf-nodes-add-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.rf-nodes-add label {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.rf-nodes-add input {
+  width: 100%;
+  margin: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.rf-nodes-add input#ndAddId {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
 }
 
 .rf-nodes-group-footer {

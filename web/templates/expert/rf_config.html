@@ -183,6 +183,18 @@
           </div>
         </div>
         <aside id="nodesSidePanel" class="rf-nodes-side">
+          <div class="rf-nodes-add">
+            <div class="rf-nodes-add-title">Новый узел</div>
+            <label for="ndAddAdr">Адрес</label>
+            <input id="ndAddAdr" type="number" min="0" max="65535" value="0" />
+            <label for="ndAddId">ID</label>
+            <input id="ndAddId" type="text" maxlength="8" placeholder="00000000" spellcheck="false" />
+            <label for="ndAddMain">Основной маршрут</label>
+            <input id="ndAddMain" type="number" min="-1" max="1023" value="-1" />
+            <label for="ndAddAddit">Доп. маршрут</label>
+            <input id="ndAddAddit" type="number" min="-1" max="1023" value="-1" />
+            <button type="button" class="btn-primary rf-nodes-side-btn" onclick="rfNodesAdd()">Добавить</button>
+          </div>
           <button type="button" class="btn-danger rf-nodes-side-btn" onclick="rfNodesDeleteSelected()">Удалить выбранные</button>
           <button type="button" class="btn-primary rf-nodes-side-btn" onclick="openNodesGroupModal()">Установка групп для выбранных узлов</button>
         </aside>
@@ -1240,6 +1252,40 @@ function rfNodesSelectAll() {
 function rfNodesClearSelection() {
   Object.keys(rfNodesSelected).forEach(function (k) { delete rfNodesSelected[k]; });
   renderNodesTable();
+}
+
+function rfNodesAdd() {
+  syncNodesFromTable();
+  const adr = parseInt(document.getElementById('ndAddAdr').value, 10);
+  const idRaw = (document.getElementById('ndAddId').value || '').trim();
+  const main = parseInt(document.getElementById('ndAddMain').value, 10);
+  const addit = parseInt(document.getElementById('ndAddAddit').value, 10);
+  if (isNaN(adr) || adr < 0 || adr > 65535) {
+    alert('Неправильный адрес');
+    return;
+  }
+  if (!/^[0-9A-Fa-f]{1,8}$/.test(idRaw)) {
+    alert('Неправильный ID');
+    return;
+  }
+  if (isNaN(main) || main < -1 || main > 1023 || isNaN(addit) || addit < -1 || addit > 1023) {
+    alert('Неправильный маршрут');
+    return;
+  }
+  const id = parseInt(idRaw, 16) >>> 0;
+  rfNodes.push({
+    index: rfNodes.length + 1,
+    net_adr: adr,
+    id: id,
+    id_hex: id.toString(16).toUpperCase().padStart(8, '0'),
+    soft_ver: 0,
+    main_ref: main,
+    addit_ref: addit,
+    idx_ep: 0,
+    group_mask: 0xffffffff,
+  });
+  renderNodesTable();
+  setStatus('Узел добавлен в список. Запишите список в маршрутизатор.', 'ok');
 }
 
 function rfNodesDeleteSelected() {
