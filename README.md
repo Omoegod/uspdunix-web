@@ -180,10 +180,10 @@ export USPD_SUDO_PASSWORD='your_password'
 | `USPD_DEVICE_ADDR` | `127.0.0.1:50005` | Адрес конфигуратора УСПД |
 | `USPD_RF_HOST` | `127.0.0.1` | Хост RouterRF |
 | `USPD_RF_PORT` | `10001` | Порт RouterRF |
-| `USPD_WEB_USER` | `admin` | Логин веб-интерфейса |
-| `USPD_WEB_PASSWORD` | `gran-system-s` | Пароль веб-интерфейса |
-| `USPD_DEVICE_USER` | `admin` | Логин к УСПД (фоновые запросы) |
-| `USPD_DEVICE_PASSWORD` | `admin` | Пароль к УСПД |
+| `USPD_WEB_USER` | - | Логин веб-интерфейса |
+| `USPD_WEB_PASSWORD` | - | Пароль веб-интерфейса |
+| `USPD_DEVICE_USER` | - | Логин к УСПД (фоновые запросы) |
+| `USPD_DEVICE_PASSWORD` | - | Пароль к УСПД |
 | `USPD_RELEASE_REPO` | `Omoegod/uspdunix-web` | GitHub-репозиторий релизов |
 | `USPD_WEB_INSTALL_PATH` | `/opt/uspd-web` | Каталог установки |
 | `USPD_WEB_BINARY` | `uspd-web` | Имя бинарника |
