@@ -54,6 +54,27 @@
         </div>
       </div>
     </section>
+
+    <section class="rf-conf-section rf-conf-section--host">
+      <div class="rf-conf-section-title">Архив без интернета</div>
+      <p class="muted" style="margin:0 0 10px">
+        Если УСПД в закрытой сети, откройте страницу релизов на компьютере с интернетом,
+        скачайте <code>uspd-web-X.Y.Z.tar.gz</code> и загрузите его здесь.
+        Установка идёт тем же сценарием, что и обновление с GitHub.
+      </p>
+      <p style="margin:0 0 12px">
+        <a id="updReleasesLink" href="https://github.com/Omoegod/uspdunix-web/releases" target="_blank" rel="noopener">Страница релизов</a>
+      </p>
+      <div class="rf-conf-fields rf-conf-fields--4">
+        <div class="rf-conf-field rf-conf-field--span2">
+          <label for="updFile">Файл релиза</label>
+          <input id="updFile" type="file" accept=".tar.gz,.tgz,application/gzip" />
+        </div>
+        <div class="rf-conf-field" style="align-self:end">
+          <button type="button" class="btn-primary" id="updUploadBtn" onclick="updUpload()" disabled>Установить из архива</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div id="updWarn" class="rf-netrfs-warn" style="display:none;margin-top:16px"></div>
@@ -66,6 +87,15 @@
 (function () {
   let latestVersion = '';
   let onDevice = false;
+
+  function setReleasesLink(url) {
+    const a = document.getElementById('updReleasesLink');
+    if (a && url) a.href = url;
+  }
+
+  function syncInstallButtons() {
+    document.getElementById('updUploadBtn').disabled = !onDevice;
+  }
 
   function setStatus(text, kind) {
     const el = document.getElementById('updStatus');
@@ -98,13 +128,20 @@
       document.getElementById('updInstall').value = d.install_path || '—';
       document.getElementById('updPublished').value = fmtDate(d.published_at);
       document.getElementById('updReleaseUrl').value = d.release_url || '—';
+      setReleasesLink(d.releases_url);
       latestVersion = d.latest_version || '';
       onDevice = !!d.on_device;
+      syncInstallButtons();
 
       const warn = document.getElementById('updWarn');
       if (d.latest_error) {
-        setStatus('Не удалось получить последний релиз: ' + d.latest_error, 'err');
-        warn.style.display = 'none';
+        setStatus(d.latest_error, 'err');
+        if (d.latest_error.indexOf('интернет') >= 0) {
+          warn.style.display = 'block';
+          warn.textContent = 'Проверить версию на GitHub не удалось. Скачайте архив релиза на компьютере с интернетом и установите его ниже.';
+        } else {
+          warn.style.display = 'none';
+        }
         return;
       }
 
@@ -141,6 +178,60 @@
     } catch (_) {}
   }
 
+  function watchRestart() {
+    document.getElementById('updWarn').style.display = 'block';
+    document.getElementById('updWarn').textContent = 'Ожидание перезапуска… Лог: /home/orangepi/uspd-web-update.log';
+    fetchLog();
+    const logPoll = setInterval(fetchLog, 3000);
+    let tries = 0;
+    const poll = setInterval(async function () {
+      tries++;
+      try {
+        await fetch('/api/web/update/status', { credentials: 'same-origin' });
+        clearInterval(poll);
+        clearInterval(logPoll);
+        fetchLog();
+        setTimeout(function () { location.reload(); }, 1500);
+      } catch (_) {
+        if (tries > 60) {
+          clearInterval(poll);
+          clearInterval(logPoll);
+          fetchLog();
+        }
+      }
+    }, 2000);
+  }
+
+  window.updUpload = async function () {
+    const input = document.getElementById('updFile');
+    const file = input.files && input.files[0];
+    if (!file) {
+      setStatus('Выберите архив .tar.gz', 'err');
+      return;
+    }
+    if (!confirm('Установить uspd-web из файла ' + file.name + '?\n\nТекущая версия будет заменена, сервис перезапустится.')) return;
+
+    const btn = document.getElementById('updUploadBtn');
+    btn.disabled = true;
+    setStatus('Проверка архива и установка…', '');
+    const body = new FormData();
+    body.append('archive', file, file.name);
+    try {
+      const r = await fetch('/api/web/update/upload', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: body,
+      });
+      const d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.error || 'Ошибка обновления');
+      setStatus(d.message || 'Обновление запущено', 'ok');
+      watchRestart();
+    } catch (e) {
+      setStatus(e.message, 'err');
+      btn.disabled = !onDevice;
+    }
+  };
+
   window.updApply = async function () {
     if (!latestVersion) return;
     if (!confirm('Установить uspd-web ' + latestVersion + '?\n\nТекущая версия будет заменена, сервис перезапустится.')) return;
@@ -160,28 +251,7 @@
       if (!r.ok) throw new Error(d.error || 'Ошибка обновления');
 
       setStatus(d.message || 'Обновление запущено', 'ok');
-      document.getElementById('updWarn').style.display = 'block';
-      document.getElementById('updWarn').textContent = 'Ожидание перезапуска… Лог: /home/orangepi/uspd-web-update.log';
-      fetchLog();
-      const logPoll = setInterval(fetchLog, 3000);
-
-      let tries = 0;
-      const poll = setInterval(async function () {
-        tries++;
-        try {
-          await fetch('/api/web/update/status', { credentials: 'same-origin' });
-          clearInterval(poll);
-          clearInterval(logPoll);
-          fetchLog();
-          setTimeout(function () { location.reload(); }, 1500);
-        } catch (_) {
-          if (tries > 60) {
-            clearInterval(poll);
-            clearInterval(logPoll);
-            fetchLog();
-          }
-        }
-      }, 2000);
+      watchRestart();
     } catch (e) {
       setStatus(e.message, 'err');
       applyBtn.disabled = false;

@@ -214,7 +214,7 @@
       sub_byte_timeout: parseInt(document.getElementById('hwGapTO').value, 10) || 0,
     };
     try {
-      setStatus('Сохранение…');
+      setStatus('Остановка модулей, запись и запуск…');
       const r = await fetch('/api/interfaces/serial?idx=' + selected, {
         method: 'PUT',
         credentials: 'same-origin',

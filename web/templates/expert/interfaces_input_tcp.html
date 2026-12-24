@@ -164,7 +164,7 @@
       setStatus('Некорректный порт', false);
       return false;
     }
-    setStatus('Сохранение…');
+    setStatus('Остановка модулей, запись и запуск…');
     fetch('/api/interfaces/input-tcp?idx=' + idx, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

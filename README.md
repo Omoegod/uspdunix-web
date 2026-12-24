@@ -101,31 +101,17 @@ nohup ./uspd-web >> ./uspd.log 2>&1 &
 pkill -x uspd-web
 ```
 
-### Запуск через systemd (опционально)
+### Запуск через systemd
 
-Если нужен автозапуск через systemd, создайте `/etc/systemd/system/uspd-web.service`:
-
-```ini
-[Unit]
-Description=USPD Web Configurator
-After=network.target
-
-[Service]
-Type=simple
-WorkingDirectory=/opt/uspd-web
-ExecStart=/opt/uspd-web/uspd-web
-Restart=on-failure
-RestartSec=5
-Environment=USPD_SUDO_PASSWORD=your_sudo_password
-
-[Install]
-WantedBy=multi-user.target
-```
+На устройстве, из каталога с уже распакованным приложением:
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now uspd-web
+sudo ./uspd-web-install-service.sh /opt/uspd-web
 ```
+
+Скрипт ставит `/etc/systemd/system/uspd-web.service`, включает автозапуск и стартует сервис. Если процесс сам завершится, systemd поднимет его снова через 5 секунд. `systemctl stop uspd-web` останавливает сервис до явного `systemctl start`.
+
+Лог: `journalctl -u uspd-web -f`. Дополнительные переменные — в `/etc/uspd-web.env` (файл создаётся один раз).
 
 При наличии unit обновление перезапускает сервис через `systemctl restart`.
 
@@ -214,8 +200,9 @@ USPD_WEB_ADDR=:80 USPD_WEB_PASSWORD='secret' nohup ./uspd-web >> ./uspd.log 2>&1
 
 ```
 uspd-web-1.0.87.tar.gz
-├── uspd-web              # бинарник (linux/armv7)
-├── uspd-web-update.sh    # скрипт установки
+├── uspd-web                      # бинарник (linux/armv7)
+├── uspd-web-update.sh            # скрипт обновления
+├── uspd-web-install-service.sh   # установка systemd-сервиса
 └── web/
     ├── static/           # CSS, JavaScript
     └── templates/        # HTML-шаблоны

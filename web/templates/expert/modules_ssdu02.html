@@ -315,7 +315,7 @@
       setStatus('Выберите подключение', false);
       return false;
     }
-    setStatus('Сохранение…');
+    setStatus('Остановка модулей, запись и запуск…');
     fetch('/api/modules/ssdu02?idx=' + idx, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

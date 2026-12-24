@@ -273,7 +273,7 @@
       setStatus(errMsg, false);
       return false;
     }
-    setStatus('Сохранение…');
+    setStatus('Остановка модулей, запись и запуск…');
     fetch('/api/interfaces/serial?idx=' + idx, {
       method: 'PUT',
       credentials: 'same-origin',

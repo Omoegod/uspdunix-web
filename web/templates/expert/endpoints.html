@@ -811,7 +811,7 @@
         additional_password: document.getElementById('epEditAdditPass').value
       }
     };
-    setStatus('Сохранение…');
+    setStatus('Остановка модулей, запись и запуск…');
     api('PUT', '/api/endpoints?idx=' + idx, body).then(function () {
       setStatus('Сохранено', true);
       epCloseEdit();

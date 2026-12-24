@@ -220,7 +220,7 @@
       setStatus('Выберите исходящий интерфейс', false);
       return false;
     }
-    setStatus('Сохранение…');
+    setStatus('Остановка модулей, запись и запуск…');
     fetch('/api/modules/protocol-converter?idx=' + idx, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
